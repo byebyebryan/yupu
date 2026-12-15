@@ -2,7 +2,9 @@
 
 程宇
 
-[在线阅读](https://dev.byebyebryan.com/yupu/)　·　[下载 EPUB 电子书（3.6 MB）](https://dev.byebyebryan.com/yupu/yupu.epub)
+[在线阅读](https://dev.byebyebryan.com/yupu/)　·　[在 GitHub 读完整书稿](docs/yupu.md)
+
+下载全书　[EPUB 电子书（3.6 MB）](https://dev.byebyebryan.com/yupu/yupu.epub)　·　[TXT 纯文本（327 KB）](https://dev.byebyebryan.com/yupu/yupu.txt)　·　[Markdown 书稿（327 KB）](https://dev.byebyebryan.com/yupu/yupu.md)
 
 ## 目录
 
@@ -14,4 +16,4 @@
 
 点章名可以从章引读起。读到一半，往回滑一点就能打开目录、调整字号或换成夜间模式。阅读进度保存在当前浏览器里。
 
-想离线读，下载 EPUB 后用电子书阅读器打开就好。
+想离线读，可以在网页目录末尾选 EPUB、TXT 或 MD。EPUB 保留了书衣、内封和章标。TXT 和 Markdown 都用 UTF-8 编码，Markdown 里的目录可以跳到各章各篇。

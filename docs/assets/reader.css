@@ -303,16 +303,38 @@ img { display: block; }
   font-size: 14px;
 }
 .book-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; }
-.book-links a:only-child { margin: auto; }
-.book-links .download { color: var(--blue); }
-.book-links small { color: var(--soft); letter-spacing: .02em; font-size: 12px; }
+.back-top:only-child { margin: auto; }
+.downloads, .downloads > span { display: inline-flex; align-items: center; }
+.downloads { gap: clamp(5px, 2.3vw, 14px); }
+.downloads > span { gap: 6px; }
+.book-links .download {
+  color: var(--blue);
+  flex-direction: column;
+  justify-content: center;
+  min-width: 46px;
+  min-height: 56px;
+  gap: 3px;
+  line-height: 1.35;
+  letter-spacing: .03em;
+}
+.book-links small {
+  color: var(--soft);
+  font-size: 11px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
 .book-links .icon { width: 16px; height: 16px; }
 @media (max-width: 375px) {
   .book-links { font-size: 13px; letter-spacing: .025em; }
   .book-links a { gap: 5px; }
 }
-@media (max-width: 339px) {
+@media (max-width: 399px) {
+  .downloads { gap: 6px; }
+  .downloads > span .icon { display: none; }
+}
+@media (max-width: 359px) {
   .book-links .back-top .icon { display: none; }
+  .downloads { gap: 3px; }
 }
 
 @media (max-width: 839px), (max-aspect-ratio: 9/11) {

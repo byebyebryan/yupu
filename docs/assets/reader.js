@@ -158,7 +158,7 @@
     }
     for (const panel of [catalog, options]) {
       panel.addEventListener('click', e => {
-        if (e.target === panel || e.target.closest('[data-close], a')) panel.close();
+        if (e.target === panel || e.target.closest('[data-close], a:not([download])')) panel.close();
       });
       panel.addEventListener('close', showTools);
     }
