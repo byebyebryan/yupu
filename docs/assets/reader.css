@@ -289,6 +289,7 @@ img { display: block; }
 .contents a[aria-current] { color: var(--red); }
 .contents a[aria-current] .icon { color: inherit; }
 .book-links {
+  container-type: inline-size;
   width: min(100%, 380px);
   display: flex;
   flex-wrap: wrap;
@@ -328,11 +329,11 @@ img { display: block; }
   .book-links { font-size: 13px; letter-spacing: .025em; }
   .book-links a { gap: 5px; }
 }
-@media (max-width: 399px) {
+@container (max-width: 343px) {
   .downloads { gap: 6px; }
   .downloads > span .icon { display: none; }
 }
-@media (max-width: 359px) {
+@container (max-width: 276px) {
   .book-links .back-top .icon { display: none; }
   .downloads { gap: 3px; }
 }
