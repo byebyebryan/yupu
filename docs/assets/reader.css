@@ -506,7 +506,7 @@ article { padding-top: clamp(70px, 11svh, 130px); }
 }
 .prose {
   font-family: var(--song);
-  line-height: 1.88;
+  line-height: 1.6;
   letter-spacing: .025em;
   text-align: start;
   line-break: strict;
