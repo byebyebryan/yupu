@@ -364,6 +364,25 @@ img { display: block; }
   white-space: nowrap;
 }
 .book-links .icon { width: 16px; height: 16px; }
+.publication {
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.85;
+  letter-spacing: .04em;
+}
+.publication summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 6px;
+  list-style: none;
+}
+.publication summary::-webkit-details-marker { display: none; }
+.publication[open] summary .icon { transform: rotate(180deg); }
+.publication p { text-align: center; }
+.publication .terms { margin-top: .65em; text-align: left; }
+.publication a { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 375px) {
   .book-links { font-size: 13px; letter-spacing: .025em; }
   .book-links a { gap: 5px; }

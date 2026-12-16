@@ -7,16 +7,54 @@
   const all = s => Array.from(document.querySelectorAll(s));
   const byId = id => document.getElementById(id);
 
+  // 翻篇时旧页还会保存一次进度。等目标页真的打开，再把书签移到篇首或章引。
+  // 临时标记只在本标签页传递。从目录探看另一篇、取消跳转或另开标签页不算翻篇。
+  const turnKey = 'yupu.turn.' + root.dataset.edition;
+  try {
+    const target = sessionStorage.getItem(turnKey);
+    sessionStorage.removeItem(turnKey);
+    if (page && target === location.href) {
+      write(markKey, { page, anchor: location.hash === '#story' ? 'story' : 'chapter' });
+    }
+  } catch { /* 无存储权限时仍可直接翻篇。 */ }
+  function turn(e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    try { sessionStorage.setItem(turnKey, e.currentTarget.href); }
+    catch { /* 不影响普通链接。 */ }
+  }
+
+  // 下载栏在目录末尾。展开后把说明带入视野，篇内只滚目录，不动正文。
+  const info = byId('copyright');
+  info?.addEventListener('toggle', () => {
+    if (info.open) info.scrollIntoView({ block: 'nearest' });
+  });
   if (!page) {
+    // 从下载件的「版本与版权」直达说明。没有脚本时仍可点摘要展开。
+    function revealPublication() {
+      if (info && location.hash === '#copyright') info.open = true;
+    }
+    revealPublication();
+    addEventListener('hashchange', revealPublication);
+    const starts = all('.start-reading, .first-time');
     function resume() {
       const mark = read(markKey);
       const item = all('[data-id]').find(a => a.dataset.id === mark?.page);
-      const valid = item && /^(chapter|story|s\d+|p\d+|note|back)$/.test(mark.anchor);
+      const finished = item && mark.anchor === 'back';
+      const valid = item && /^(chapter|story|s\d+|p\d+|note)$/.test(mark.anchor);
+      for (const label of starts) {
+        label.textContent = finished ? '再读一遍' : '开始阅读';
+        const a = label.closest('a');
+        if (finished) a.addEventListener('click', turn);
+        else a.removeEventListener('click', turn);
+      }
       for (const a of all('.resume')) {
         a.hidden = !valid;
         if (valid) {
           a.href = item.getAttribute('href').split('#')[0] + '#' + mark.anchor;
           a.querySelector('span').textContent = '接着读《' + item.textContent.trim() + '》';
+        } else {
+          a.removeAttribute('href');
+          a.querySelector('span').textContent = '';
         }
       }
     }
@@ -26,6 +64,7 @@
     return;
   }
 
+  one('.pager a[rel="next"]')?.addEventListener('click', turn);
   const header = one('.running');
   const barHeight = () => header.offsetHeight;
   const sections = all('.prose h2');
@@ -146,6 +185,7 @@
         e.preventDefault();
         if (panel === catalog) {
           if (jumps) jumps.open = false;
+          if (info) info.open = false;
           currentSection();
         } else {
           updateControls();
