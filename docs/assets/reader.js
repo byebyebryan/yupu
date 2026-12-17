@@ -36,8 +36,29 @@
     revealPublication();
     addEventListener('hashchange', revealPublication);
     const starts = all('.start-reading, .first-time');
+    // 09 → 10 只在首页续读时回看旧书签。每一行记旧段号起点及从那里起的总偏移。
+    // 被并掉的段落落到相邻的那句。保留旧书签，新版有了自己的进度就以新版为准。
+    function previousBookmark() {
+      if (root.dataset.edition !== 'dd3bb0b97b94') return null;
+      const old = read('bookmark.96481fc6a677');
+      if (!/^p[1-9]\d*$/.test(old?.anchor)) return old;
+      const n = Number(old.anchor.slice(1));
+      const shifts = {
+        s2: [[671, -1]],
+        s3: [[194, 1]],
+        s4: [[371, -1]],
+        s5: [[208, 12]],
+        s7: [[272, -1], [359, 0]],
+        s9: [[81, 1], [104, 2], [138, 3], [325, 4]],
+      };
+      let offset = 0;
+      for (const [start, shift] of (Object.hasOwn(shifts, old.page) ? shifts[old.page] : [])) {
+        if (n >= start) offset = shift;
+      }
+      return { page: old.page, anchor: 'p' + (n + offset) };
+    }
     function resume() {
-      const mark = read(markKey);
+      const mark = read(markKey) || previousBookmark();
       const item = all('[data-id]').find(a => a.dataset.id === mark?.page);
       const finished = item && mark.anchor === 'back';
       const valid = item && /^(chapter|story|s\d+|p\d+|note)$/.test(mark.anchor);
