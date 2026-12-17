@@ -2,7 +2,7 @@
 
 程宇
 
-[在线阅读](https://yupu.byebyebryan.com/)　·　[从第一章读起](https://yupu.byebyebryan.com/jiqiren.html#chapter)　·　[在 GitHub 读完整书稿](docs/yupu.md)
+[在线阅读](https://yupu.byebyebryan.com/)　·　[从第一章读起](https://yupu.byebyebryan.com/jiqiren.html#chapter)　·　[留言簿](https://yupu.byebyebryan.com/guestbook.html)　·　[在 GitHub 读完整书稿](docs/yupu.md)
 
 下载全书　[EPUB 电子书（3.6 MB）](https://yupu.byebyebryan.com/yupu.epub)　·　[印刷版 PDF（36.3 MB）](https://yupu.byebyebryan.com/yupu.pdf)　·　[TXT 纯文本（328 KB）](https://yupu.byebyebryan.com/yupu.txt)　·　[Markdown 书稿（328 KB）](https://yupu.byebyebryan.com/yupu.md)
 
@@ -21,6 +21,14 @@
 网页和四种下载都已换成 2026 年 12 月 16 日的修订稿。EPUB 保留了书衣、内封和章标，字号可以随手调。印刷版 PDF 按 A5 单页排版，书芯 342 页，含内外封共 346 页。点目录可跳到各篇，点正文页眉可回到目录。TXT 和 Markdown 都用 UTF-8 编码，Markdown 里的目录可以跳到各章各篇。
 
 在网页下载栏下方可以展开[版本与版权 · 隐私](https://yupu.byebyebryan.com/#copyright)。EPUB、TXT 和 Markdown 的目录下方有同一入口。PDF 的官网地址和版权信息在文档属性里。
+
+## 留言簿
+
+读到哪一篇，想起了什么，可以从目录末尾进[留言簿](https://yupu.byebyebryan.com/guestbook.html)写几句。署名随意。从篇内进去，左上角可以回到刚才读的地方。
+
+默认选「只给老程看」。悄悄话只能由老程在信箱里读。选「可以公开」，老程同意后，留言、署名、篇目和日期才会出现在留言簿里。老程的回信随原留言一起显示。
+
+信件单独保存在老程的信箱里，不提交到这个仓库。留言簿不做阅读统计。点「写几句」才会加载 Cloudflare Turnstile 防刷验证。请不要留下电话、地址等私人信息。
 
 ## 阅读统计
 

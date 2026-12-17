@@ -757,3 +757,31 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .js .running { transition: none; }
 }
+
+/* 目录末的留言簿入口 */
+.to-guest {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr auto;
+  align-items: center;
+  width: min(100%,380px);
+  margin: clamp(16px,3.2vh,37px) auto 0;
+  min-height: 56px;
+  border-top: 1px solid var(--rule);
+  color: var(--red);
+  font: 17px/1.6 "Yupu Letters",var(--song);
+  letter-spacing:.13em;
+}
+@font-face {font-family:"Yupu Letters";src:url(letters.woff2) format("woff2");font-display:swap;}
+.to-guest svg { width:17px; height:17px; }
+.to-guest svg:first-child { width:20px; height:20px; margin-left:.5em; }
+.index-page .to-guest { align-self: end; }
+.index-page:has(.to-guest) { grid-template-rows:1fr auto auto; }
+.to-guest + .book-links, .sheet .to-guest + .book-links { margin-top:0; }
+.sheet .to-guest { min-height:50px; margin-top:18px; font-size:16px; }
+.to-guest:hover span { text-decoration:underline; text-underline-offset:6px; }
+@media (max-width:839px), (max-aspect-ratio:9/11) {
+  .to-guest { grid-template-columns:3.7rem 1fr auto; }
+}
+@media (max-width:480px) {
+  .to-guest { min-height:50px; }
+}

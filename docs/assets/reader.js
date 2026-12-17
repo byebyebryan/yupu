@@ -116,6 +116,14 @@
     const top = node.getBoundingClientRect().top;
     return { node, top };
   }
+  // 从目录去留言，再回来时仍停在刚才那一段，不改全书书签。
+  one('.to-guest')?.addEventListener('click', e => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    try {
+      sessionStorage.setItem('yupu.guestbook.' + root.dataset.edition,
+        JSON.stringify({ page, anchor: spot().node.id }));
+    } catch { /* 不影响按篇目返回。 */ }
+  });
   function restore(anchor) {
     if (anchor && scrollY > 0) {
       const delta = anchor.node.getBoundingClientRect().top - anchor.top;
