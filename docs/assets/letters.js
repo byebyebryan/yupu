@@ -2,7 +2,6 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const {write, prefs, apply} = window.yupu;
   const topics = [
     ['book','整本书','index'], ['s1','机器人','jiqiren'], ['s2','三条船','santiaochuan'],
     ['s3','第四个种族','disigezhongzu'], ['s4','文曲星','wenquxing'], ['s5','暑假作业','shujiazuoye'],
@@ -24,21 +23,6 @@
     b.addEventListener('click', handler);
     return b;
   }
-  function themeName() {
-    const night = document.documentElement.dataset.theme === 'night';
-    $('theme').querySelector('use').setAttribute('href', night ? '#sun' : '#moon');
-    $('theme').setAttribute('aria-label', night ? '切换到日间' : '切换到夜间');
-    $('theme').title = $('theme').getAttribute('aria-label');
-  }
-  $('theme').onclick = () => {
-    prefs.theme = document.documentElement.dataset.theme === 'night' ? 'day' : 'night';
-    write('preferences', prefs);
-    apply();
-    themeName();
-  };
-  themeName();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', themeName);
-
   function entry(row) {
     const article = element('article', 'letter');
     const header = element('header', 'letter-byline');

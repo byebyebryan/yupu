@@ -186,6 +186,8 @@
     one('[data-step="1"]').disabled = size() >= 28;
     for (const radio of all('.setting input')) radio.checked = prefs[radio.name] === radio.value;
   }
+  // 目录或留言簿在另一标签页换了底色，已打开的「阅读设置」也要跟上。
+  addEventListener('storage', () => { if (options.open) updateControls(); });
   function adjust(name, value) {
     const anchor = spot();
     prefs[name] = value;

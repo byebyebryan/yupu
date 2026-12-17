@@ -217,6 +217,8 @@ img { display: block; }
 }
 .river {
   position: absolute;
+  /* 横屏后切换夜色时，别让浏览器跟着江面图层调整滚动位置。 */
+  overflow-anchor: none;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
@@ -243,6 +245,22 @@ img { display: block; }
   letter-spacing: .08em;
 }
 .dedication p + p { margin-left: -.55em; }
+/* 内封和留言簿共用江面。夜色只落到水面图上，细红线另叠在上面。 */
+:root[data-theme="night"] .inner { background: #102332; }
+:root[data-theme="night"] .river img:first-child {
+  filter: grayscale(.5) brightness(.84);
+}
+:root[data-theme="night"] .river::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0e2335f7, #142634e6 45%, #162e41c6 58%, #0d2b4190 78%, #0b2336b0);
+  /* 船的位置以原画为准。缩放或裁切时，给船身留下的亮部也随画走。 */
+  mask-image: radial-gradient(ellipse 18% 9% at 80.5% 76.5%, #0003 10%, #000 90%);
+}
+:root[data-theme="night"] .river img:last-child { z-index: 1; filter: brightness(1.32); }
+:root[data-theme="night"] .hand { filter: brightness(0) invert(.92) sepia(.2); }
+:root[data-theme="night"] .dedication { color: #eee4ce; }
 .to-contents { display: none; }
 .index-page {
   display: grid;
@@ -254,14 +272,33 @@ img { display: block; }
   align-self: center;
   margin: 0 auto;
 }
-.index-copy h2 {
+.index-heading {
+  position: relative;
+  margin-bottom: clamp(32px, 5vh, 64px);
+}
+.index-heading h2 {
   font-size: clamp(26px, 3.4vh, 34px);
   letter-spacing: .36em;
   text-indent: .36em;
   text-align: center;
   line-height: 1.4;
-  margin-bottom: clamp(32px, 5vh, 64px);
 }
+#theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+.index-heading #theme {
+  position: absolute;
+  top: 50%;
+  right: -12px;
+  transform: translateY(-50%);
+  color: var(--soft);
+}
+:root[data-theme="night"] #theme .moon,
+:root[data-theme="day"] #theme .sun { display: none; }
 .index-copy .resume { color: var(--red); margin: -16px 0 22px; }
 .index-copy .resume .icon:first-child { width: 15px; }
 .contents { --indent: 4.2rem; }
@@ -415,7 +452,7 @@ img { display: block; }
     filter: drop-shadow(0 1px 3px #19291c);
   }
   .index-page { min-height: 100svh; padding: 48px 11vw 14px; }
-  .index-copy h2 { margin-bottom: 32px; }
+  .index-heading { margin-bottom: 32px; }
   .contents { --indent: 3.7rem; }
   .part + .part { margin-top: 22px; }
   .part-title { font-size: 21px; }
@@ -740,6 +777,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .sheet-heading { padding: 8px 0; }
 }
 @media (hover: hover) {
+  .index-heading #theme:hover { color: var(--red); }
   .contents a:hover, .running a:hover, button:not(:disabled):hover, .pager a:hover,
   .jumps a:hover, .book-links a:hover, .index-copy .resume:hover {
     color: var(--red);

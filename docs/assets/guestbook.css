@@ -54,8 +54,7 @@ button,select {touch-action:manipulation;}
   font-size:15px;color:var(--leaf);
 }
 .cover-tools a {display:flex;align-items:center;gap:10px;min-height:44px;letter-spacing:.09em;}
-#theme {width:44px;margin-right:-12px;}
-#theme .i {width:20px;height:20px;}
+#theme {margin-right:-12px;}
 .painting h1 {
   position:absolute;top:32cqh;left:50%;transform:translate(-50%,-50%);color:var(--leaf);line-height:1;
   font-size:min(10.8cqh,23cqw,110px);
