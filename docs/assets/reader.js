@@ -7,7 +7,7 @@
   const all = s => Array.from(document.querySelectorAll(s));
   const byId = id => document.getElementById(id);
 
-  // 翻篇时旧页还会保存一次进度。等目标页真的打开，再把书签移到篇首或章引。
+  // 翻篇时旧页可能还有未存的进度。等目标页真的打开，再把书签移到篇首或章引。
   // 临时标记只在本标签页传递。从目录探看另一篇、取消跳转或另开标签页不算翻篇。
   const turnKey = 'yupu.turn.' + root.dataset.edition;
   try {
@@ -29,6 +29,21 @@
     if (info.open) info.scrollIntoView({ block: 'nearest' });
   });
   if (!page) {
+    // 先看见教学楼。已经翻开、往下滑或直接进目录时，不必等封面。
+    const sky = one('.front .sky');
+    const river = one('.river [data-src]');
+    function loadRiver() {
+      if (!river?.hidden) return;
+      river.src = river.dataset.src;
+      river.hidden = false;
+    }
+    if (sky.complete || scrollY > 0 || location.hash && location.hash !== '#cover') loadRiver();
+    else {
+      sky.addEventListener('load', loadRiver, { once: true });
+      sky.addEventListener('error', loadRiver, { once: true });
+      addEventListener('scroll', loadRiver, { once: true, passive: true });
+      for (const a of all('.unfold, .cover-toc')) a.addEventListener('click', loadRiver, { once: true });
+    }
     // 从下载件的「版本与版权」直达说明。没有脚本时仍可点摘要展开。
     function revealPublication() {
       if (info && location.hash === '#copyright') info.open = true;
@@ -126,18 +141,29 @@
   });
   function restore(anchor) {
     if (anchor && scrollY > 0) {
-      const delta = anchor.node.getBoundingClientRect().top - anchor.top;
-      if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
+      const delta = Math.round(anchor.node.getBoundingClientRect().top - anchor.top);
+      if (delta) window.scrollBy(0, delta);
     }
+    // 排版引起的滚动不算翻动书页。
+    lastY = startY = Math.max(0, scrollY);
+    lastSpot = spot();
   }
   function remember() {
-    if (!active || document.hidden && !lastSpot) return;
+    if (!active) return;
     clearTimeout(timer);
+    timer = undefined;
+    lastY = Math.max(0, scrollY);
     lastSpot = spot();
     const node = lastSpot.node;
     const id = node.id;
     if (id === 'chapter' || id === 'story') return;
     write(markKey, { page, anchor: id });
+  }
+  // Firefox 定位段首后有时会再取整一像素，不能因此改写别页的书签。
+  const moved = () => Math.abs(Math.max(0, scrollY) - lastY) > 1;
+  function flush() {
+    // 页面变为后台时只补存还没落盘的滚动。之后关闭旧页不能把新页的书签抢回来。
+    if (timer !== undefined || moved()) remember();
   }
   function currentSection() {
     let id;
@@ -155,8 +181,13 @@
     lastY = startY = scrollY;
   }
   function onScroll() {
-    if (!active) return;
     const y = Math.max(0, scrollY);
+    if (!active) {
+      // 第一滚轮事件送到时，浏览器可能已经滚完，保留它之前的起点。
+      lastY = startY = y;
+      return;
+    }
+    if (document.hidden || !moved()) return;
     if ((y - lastY) * (lastY - startY) < 0) startY = lastY;
     if (y < barHeight() || y < startY - 10) header.classList.remove('away');
     else if (y > startY + 26) header.classList.add('away');
@@ -165,8 +196,13 @@
     timer = setTimeout(remember, 180);
   }
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('pagehide', remember);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); });
+  addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  addEventListener('storage', e => {
+    if (e.key !== 'yupu.' + markKey && e.key !== null) return;
+    clearTimeout(timer);
+    timer = undefined;
+  });
   addEventListener('hashchange', () => {
     if (location.hash === '#back') header.classList.add('away');
     else showTools();
@@ -177,7 +213,6 @@
     if (!active || innerWidth === priorWidth) return;
     priorWidth = innerWidth;
     restore(lastSpot);
-    lastSpot = spot();
   });
 
   function updateControls() {
@@ -186,16 +221,26 @@
     one('[data-step="1"]').disabled = size() >= 28;
     for (const radio of all('.setting input')) radio.checked = prefs[radio.name] === radio.value;
   }
-  // 目录或留言簿在另一标签页换了底色，已打开的「阅读设置」也要跟上。
-  addEventListener('storage', () => { if (options.open) updateControls(); });
-  function adjust(name, value) {
-    const anchor = spot();
-    prefs[name] = value;
+  function syncReader(next) {
+    const anchor = active && (next.size !== prefs.size || next.face !== prefs.face) ? spot() : null;
+    Object.assign(prefs, next);
     apply();
-    updateControls();
-    write('preferences', prefs);
+    if (options.open) updateControls();
+    if (!anchor) return;
     restore(anchor);
-    lastSpot = spot();
+    // 从黑体换回宋体时，字库可能还在路上。其间读者已翻动就不再拉回。
+    if (document.fonts.status === 'loading') {
+      const placed = lastSpot;
+      const y = scrollY;
+      document.fonts.ready.then(() => {
+        if (lastSpot === placed && scrollY === y) restore(anchor);
+      });
+    }
+  }
+  window.yupu.syncReader = syncReader;
+  function adjust(name, value) {
+    syncReader({ ...prefs, [name]: value });
+    write('preferences', prefs);
     showTools();
   }
   for (const radio of all('.setting input')) {
@@ -256,23 +301,25 @@
     }
   });
 
-  // 先等字库排好版再定位书签。浏览器回退时保留自己的历史位置。
+  // 慢网下浏览器会先用替代字定位一次。字库排好前的自动滚动不算阅读。
+  // 如果读者已经动手，立即跟随读者，字库到齐后不再拉回篇首或书签。
   const initial = location.hash;
   const fromHistory = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-  let touched = false;
-  for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
-    addEventListener(event, () => { touched = true; }, { once: true, passive: true });
-  }
   function ready() {
     if (active) return;
-    if (initial && initial === location.hash && !touched && !fromHistory) {
-      byId(initial.slice(1))?.scrollIntoView({ block: 'start' });
-    }
     active = true;
-    showTools();
     if (initial === '#back') header.classList.add('away');
     lastSpot = spot();
   }
-  document.fonts.ready.then(ready);
-  setTimeout(ready, 1600);
+  for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
+    addEventListener(event, ready, { once: true, passive: true });
+  }
+  document.fonts.ready.then(() => {
+    if (active) return;
+    if (initial && initial === location.hash && !fromHistory) {
+      byId(initial.slice(1))?.scrollIntoView({ block: 'start' });
+    }
+    showTools();
+    ready();
+  });
 })();

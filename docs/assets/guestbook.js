@@ -7,12 +7,16 @@
   const origin = topics.find(([key]) => key !== 'book' && '#' + key === location.hash);
   if (origin) {
     const edition = document.documentElement.dataset.edition;
-    let saved = window.yupu.read('bookmark.' + edition);
+    const key = 'yupu.guestbook.' + edition;
+    // 刷新留言簿后按原来的 anchor 返回。
+    let saved = history.state?.[key] || window.yupu.read('bookmark.' + edition);
     try {
-      const key = 'yupu.guestbook.' + edition;
       const actual = JSON.parse(sessionStorage.getItem(key));
-      if (actual?.page === origin[0]) saved = actual;
       sessionStorage.removeItem(key);
+      if (actual?.page === origin[0]) {
+        saved = actual;
+        history.replaceState({ ...history.state, [key]: actual }, '');
+      }
     } catch { /* 存储不可用时按篇目返回。 */ }
     const anchor = saved?.page === origin[0] && /^(chapter|story|p\d+|s\d+|note|back)$/.test(saved.anchor)
       ? saved.anchor : 'story';

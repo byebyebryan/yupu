@@ -46,7 +46,10 @@
   // 从另一页返回时，浏览器可能直接恢复旧页面，不会重新执行页首脚本。
   function refresh(reset = false) {
     const stored = read('preferences');
-    if (stored || reset) Object.assign(prefs, normalize(stored));
+    const next = stored || reset ? normalize(stored) : prefs;
+    // 阅读页需要在重新排版前记住眼前的段落。
+    if (window.yupu.syncReader) return window.yupu.syncReader(next);
+    Object.assign(prefs, next);
     apply();
   }
   addEventListener('pageshow', e => { if (e.persisted) refresh(); });

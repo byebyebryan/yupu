@@ -475,6 +475,8 @@ img { display: block; }
 }
 
 /* 阅读页。页眉在正文上方占一次位置，向下读时退场。 */
+/* 重新排字时用段首定位，字库到齐后不再让浏览器按别的元素挪一次。 */
+.js .reading { overflow-anchor: none; }
 .running {
   z-index: 3;
   height: var(--bar);
@@ -700,6 +702,8 @@ html:has(dialog[open]) { overflow: hidden; }
   max-height: 88dvh;
   overflow: auto;
   overscroll-behavior: contain;
+  /* 留出吸顶标题和焦点轮廓的空间，反向 Tab 时也能看见篇名。 */
+  scroll-padding-block-start: 96px;
   padding: 0 32px 22px;
 }
 .sheet-heading {
