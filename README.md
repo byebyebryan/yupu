@@ -2,7 +2,7 @@
 
 程宇
 
-[在线阅读](https://yupu.byebyebryan.com/)　·　[从第一章读起](https://yupu.byebyebryan.com/jiqiren.html#chapter)　·　[留言簿](https://yupu.byebyebryan.com/guestbook.html)　·　[在 GitHub 读完整书稿](docs/yupu.md)
+[在线阅读](https://yupu.byebyebryan.com/)　·　[关于这本书](https://yupu.byebyebryan.com/about.html)　·　[从第一章读起](https://yupu.byebyebryan.com/jiqiren.html#chapter)　·　[留言簿](https://yupu.byebyebryan.com/guestbook.html)　·　[在 GitHub 读完整书稿](docs/yupu.md)
 
 下载全书　[EPUB 电子书（3.6 MB）](https://yupu.byebyebryan.com/yupu.epub)　·　[印刷版 PDF（36.3 MB）](https://yupu.byebyebryan.com/yupu.pdf)　·　[TXT 纯文本（328 KB）](https://yupu.byebyebryan.com/yupu.txt)　·　[Markdown 书稿（328 KB）](https://yupu.byebyebryan.com/yupu.md)
 
@@ -36,7 +36,7 @@
 
 ## 阅读统计
 
-官网用自托管的 Plausible 统计首页和九篇文章各打开了多少次，以及「开始阅读」「下一篇」和四种下载按钮各点了多少次。打开一篇不代表读完，点下载也不代表文件已保存。
+官网用自托管的 Plausible 统计首页和九篇文章各打开了多少次，以及首页的「开始阅读」、篇末的「下一篇」和四种下载按钮各点了多少次。「关于这本书」不做统计。打开一篇不代表读完，点下载也不代表文件已保存。
 
 浏览器只向计数接口发送固定的页面或操作代号。接口通过 Cloudflare Tunnel 接收请求，不把读者的 IP 地址、浏览器标识或来源传给 Plausible。首页另用 Cloudflare Web Analytics 测量加载和交互表现，正文页不加载它。书签、段落位置和阅读设置只留在浏览器里。
 

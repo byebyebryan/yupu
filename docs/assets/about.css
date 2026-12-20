@@ -1,0 +1,49 @@
+/* 首页下载栏下方。展开版权说明时，两个入口留在原位。 */
+.book-info {
+  position: relative;
+  width: 100%;
+  font-size: 13px;
+  letter-spacing: .04em;
+  text-align: center;
+}
+.book-info .to-about { justify-content: center; min-height: 44px; }
+.book-info .to-about:not(:only-child) {
+  position: absolute;
+  inset: 0 58% auto 0;
+}
+.book-info summary { margin-left: 42%; }
+
+/* 介绍页沿用读者选的底色、字号和字体。宋体只需载入目录小字库。 */
+.about .running-inner { grid-template-columns: 1fr auto; }
+.about .measure {
+  padding-block: clamp(44px, 7svh, 84px) calc(48px + env(safe-area-inset-bottom, 0px));
+}
+.about h1 {
+  font-size: clamp(26px, 1.55em, 36px);
+  line-height: 1.5;
+  text-align: center;
+  letter-spacing: .18em;
+  text-indent: .18em;
+  margin-bottom: clamp(32px, 5svh, 56px);
+}
+.about .prose { font-family: var(--display); letter-spacing: .015em; }
+/* 短语尽量一口气读完。窄屏或放大字号时，长短语仍能在行内折回。 */
+.about .prose span { display: inline-block; max-width: 100%; vertical-align: top; }
+.about .prose p:first-child { margin-bottom: 1.8em; color: var(--blue); }
+.open-book {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.8em;
+}
+.open-book .boat { width: min(58%, 340px); margin: 0; }
+.open-book a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  gap: 9px;
+  font-size: 16px;
+  color: var(--red);
+  letter-spacing: .1em;
+}
+.open-book a:hover { text-decoration: underline; text-underline-offset: 6px; }
