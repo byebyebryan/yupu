@@ -103,6 +103,7 @@
   one('.pager a[rel="next"]')?.addEventListener('click', turn);
   const header = one('.running');
   const barHeight = () => header.offsetHeight;
+  const readingLine = () => barHeight() + 30;
   const sections = all('.prose h2');
   const blocks = all('#chapter, #story, .prose > [id], #note, #back');
   const catalog = byId('catalog');
@@ -115,12 +116,14 @@
   let active = false;
   let lastY = scrollY;
   let startY = scrollY;
-  let timer;
+  let pending;
   let lastSpot;
+  let focusScroll;
+  let otherReader = false;
 
   // 找出页眉下第一个还没读完的段落。切换字形、字号和方向时，以它为参照。
   function spot() {
-    const line = barHeight() + 30;
+    const line = readingLine();
     let a = 0, b = blocks.length - 1;
     while (a < b) {
       const m = (a + b) >> 1;
@@ -139,31 +142,40 @@
         JSON.stringify({ page, anchor: spot().node.id }));
     } catch { /* 不影响按篇目返回。 */ }
   });
-  function restore(anchor) {
-    if (anchor && scrollY > 0) {
-      const delta = Math.round(anchor.node.getBoundingClientRect().top - anchor.top);
+  function restore(anchor, fromJump = false) {
+    if (anchor && (scrollY > 0 || fromJump)) {
+      const box = anchor.node.getBoundingClientRect();
+      // 长段落转到横屏后可能只剩几行。沿用旧偏移时，也要让末行留在页眉下。
+      const top = Math.max(anchor.top, readingLine() + 1 - box.height);
+      const delta = Math.round(box.top - top);
       if (delta) window.scrollBy(0, delta);
     }
     // 排版引起的滚动不算翻动书页。
     lastY = startY = Math.max(0, scrollY);
     lastSpot = spot();
   }
-  function remember() {
-    if (!active) return;
-    clearTimeout(timer);
-    timer = undefined;
-    lastY = Math.max(0, scrollY);
-    lastSpot = spot();
-    const node = lastSpot.node;
-    const id = node.id;
-    if (id === 'chapter' || id === 'story') return;
+  function cancelSave() {
+    clearTimeout(pending?.timer);
+    pending = undefined;
+  }
+  function remember(id) {
+    cancelSave();
+    otherReader = false;
     write(markKey, { page, anchor: id });
   }
   // Firefox 定位段首后有时会再取整一像素，不能因此改写别页的书签。
   const moved = () => Math.abs(Math.max(0, scrollY) - lastY) > 1;
   function flush() {
     // 页面变为后台时只补存还没落盘的滚动。之后关闭旧页不能把新页的书签抢回来。
-    if (timer !== undefined || moved()) remember();
+    if (!active || focusScroll) return;
+    let id = pending?.id;
+    if (moved()) {
+      lastY = Math.max(0, scrollY);
+      lastSpot = spot();
+      id = lastSpot.node.id;
+    }
+    if (!id || id === 'chapter' || id === 'story') return cancelSave();
+    remember(id);
   }
   function currentSection() {
     let id;
@@ -180,33 +192,76 @@
     header.classList.remove('away');
     lastY = startY = scrollY;
   }
+  // Tab 可能把焦点从篇首直接送到封底。保留原生的焦点顺序和可见性，
+  // 只把这次自动滚动排除在阅读进度之外。翻页键和滚轮仍可立即接着读。
+  function endFocusScroll() {
+    if (!focusScroll) return;
+    cancelAnimationFrame(focusScroll);
+    focusScroll = undefined;
+    lastY = startY = Math.max(0, scrollY);
+    lastSpot = spot();
+  }
+  addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return endFocusScroll();
+    flush();
+    endFocusScroll();
+    focusScroll = requestAnimationFrame(() => {
+      focusScroll = requestAnimationFrame(endFocusScroll);
+    });
+  });
+  for (const event of ['wheel', 'pointerdown', 'touchstart']) {
+    addEventListener(event, endFocusScroll, { passive: true });
+  }
   function onScroll() {
     const y = Math.max(0, scrollY);
-    if (!active) {
+    if (!active || focusScroll) {
       // 第一滚轮事件送到时，浏览器可能已经滚完，保留它之前的起点。
       lastY = startY = y;
       return;
     }
     if (document.hidden || !moved()) return;
+    // 转屏用眼前的位置，不等写书签的 180 毫秒。存盘时沿用改宽前读到的段落。
+    lastSpot = spot();
     if ((y - lastY) * (lastY - startY) < 0) startY = lastY;
     if (y < barHeight() || y < startY - 10) header.classList.remove('away');
     else if (y > startY + 26) header.classList.add('away');
     lastY = y;
-    clearTimeout(timer);
-    timer = setTimeout(remember, 180);
+    cancelSave();
+    pending = { id: lastSpot.node.id, timer: setTimeout(flush, 180) };
   }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
   addEventListener('storage', e => {
     if (e.key !== 'yupu.' + markKey && e.key !== null) return;
-    clearTimeout(timer);
-    timer = undefined;
+    otherReader = true;
+    cancelSave();
   });
+  // 篇首链接里的 #story 不会随阅读更新。跳节前单独记住这条历史记录
+  // 读到了哪里。保留浏览器的原生锚点、前进后退和跨页面滚动恢复。
+  const historyKey = 'yupu.position.' + root.dataset.edition + '.' + page;
+  for (const link of all('.jumps nav a')) {
+    link.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const { node, top } = spot();
+      try {
+        history.replaceState({ ...history.state, [historyKey]: { id: node.id, top } }, '');
+      } catch { /* 无历史记录权限时照常跳节。 */ }
+      otherReader = false;
+    });
+  }
   addEventListener('hashchange', () => {
     if (location.hash === '#back') header.classList.add('away');
     else showTools();
-    if (/^#s\d+$/.test(location.hash)) remember();
+    const prior = history.state?.[historyKey];
+    const node = prior && byId(prior.id);
+    if (node && Number.isFinite(prior.top)) {
+      restore({ node, top: prior.top }, true);
+    } else if (/^#s\d+$/.test(location.hash)) {
+      lastSpot = spot();
+    } else return;
+    if (otherReader) cancelSave();
+    else remember(lastSpot.node.id);
   });
   let priorWidth = innerWidth;
   addEventListener('resize', () => {
