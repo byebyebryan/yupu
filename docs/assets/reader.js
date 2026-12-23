@@ -23,11 +23,17 @@
     catch { /* 不影响普通链接。 */ }
   }
 
-  // 下载栏在目录末尾。展开后把说明带入视野，篇内只滚目录，不动正文。
+  // 目录末尾按需展开格式和说明。篇内只滚目录，不动正文。
   const info = byId('copyright');
-  info?.addEventListener('toggle', () => {
-    if (info.open) info.scrollIntoView({ block: 'nearest' });
-  });
+  const extras = all('.book-links details');
+  for (const item of extras) {
+    item.addEventListener('toggle', () => {
+      if (!item.open) return;
+      // 选格式时把下面的版权入口也留在视野里。若说明已经展开，只看本次选中的部分。
+      const target = item === info || info?.open ? item : item.parentElement;
+      target.scrollIntoView({ block: 'nearest' });
+    });
+  }
   if (!page) {
     // 先看见教学楼。已经翻开、往下滑或直接进目录时，不必等封面。
     const sky = one('.front .sky');
@@ -316,7 +322,7 @@
         e.preventDefault();
         if (panel === catalog) {
           if (jumps) jumps.open = false;
-          if (info) info.open = false;
+          for (const item of extras) item.open = false;
           currentSection();
         } else {
           updateControls();

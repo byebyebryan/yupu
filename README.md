@@ -24,7 +24,7 @@
 
 网页和四种下载都已换成 2026 年 12 月 16 日的修订稿。EPUB 保留了书衣、内封和章标，字号可以随手调。印刷版 PDF 按 A5 单页排版，书芯 342 页，含内外封共 346 页。点目录可跳到各篇，点正文页眉可回到目录。TXT 和 Markdown 都用 UTF-8 编码，Markdown 里的目录可以跳到各章各篇。
 
-在网页下载栏下方可以展开[版本与版权 · 隐私](https://yupu.byebyebryan.com/#copyright)。EPUB、TXT 和 Markdown 的目录下方有同一入口。PDF 的官网地址和版权信息在文档属性里。
+在首页或篇内的目录末尾，点「下载全书」就能选格式。再往下可以展开[版本与版权 · 隐私](https://yupu.byebyebryan.com/#copyright)。EPUB、TXT 和 Markdown 的目录下方有同一入口。PDF 的官网地址和版权信息在文档属性里。
 
 ## 留言簿
 

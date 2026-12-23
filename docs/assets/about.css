@@ -1,18 +1,3 @@
-/* 首页下载栏下方。展开版权说明时，两个入口留在原位。 */
-.book-info {
-  position: relative;
-  width: 100%;
-  font-size: 13px;
-  letter-spacing: .04em;
-  text-align: center;
-}
-.book-info .to-about { justify-content: center; min-height: 44px; }
-.book-info .to-about:not(:only-child) {
-  position: absolute;
-  inset: 0 58% auto 0;
-}
-.book-info summary { margin-left: 42%; }
-
 /* 介绍页沿用读者选的底色、字号和字体。宋体只需载入目录小字库。 */
 .about .running-inner { grid-template-columns: 1fr auto; }
 .about .measure {
@@ -30,6 +15,15 @@
 /* 短语尽量一口气读完。窄屏或放大字号时，长短语仍能在行内折回。 */
 .about .prose span { display: inline-block; max-width: 100%; vertical-align: top; }
 .about .prose p:first-child { margin-bottom: 1.8em; color: var(--blue); }
+.author-site {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--red);
+  text-decoration-skip-ink: none;
+  text-underline-offset: .2em;
+}
+.author-site:hover, .author-site:focus-visible { color: var(--red); text-decoration-color: currentColor; }
 .open-book {
   display: flex;
   align-items: center;

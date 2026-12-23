@@ -360,33 +360,47 @@ img { display: block; }
 .contents a[aria-current] { color: var(--red); }
 .contents a[aria-current] .icon { color: inherit; }
 .book-links {
-  container-type: inline-size;
   width: min(100%, 380px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   margin: clamp(22px, 4vh, 58px) auto 0;
+  scroll-margin-bottom: max(14px, env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--rule);
-  padding-top: 5px;
-  gap: 0 10px;
-  color: var(--soft);
-  letter-spacing: .075em;
+  padding-top: 6px;
+  color: var(--blue);
+  letter-spacing: .06em;
   font-size: 14px;
 }
-.book-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; }
-.back-top:only-child { margin: auto; }
-.downloads, .downloads > span { display: inline-flex; align-items: center; }
-.downloads { gap: clamp(5px, 2.3vw, 14px); }
-.downloads > span { gap: 6px; }
-.downloads:has(a:nth-of-type(4)) {
-  flex: 1;
-  justify-content: space-between;
-  gap: 2px;
+.book-links > * { grid-column: 1 / -1; }
+.book-links .to-about, .book-links summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  line-height: 1.5;
+  list-style: none;
+}
+.book-links summary::-webkit-details-marker { display: none; }
+.book-links .icon { width: 16px; height: 16px; }
+.book-links details[open] summary .icon { transform: rotate(180deg); }
+/* 首页并排放两个入口，展开的格式仍占整行。篇内只有下载入口。 */
+.to-about:has(+ .downloads) { grid-area: 1 / 1 / 2 / 2; z-index: 1; }
+.book-links:has(.to-about) .downloads { grid-row: 1; }
+.book-links:has(.to-about) .downloads summary { margin-left: 50%; }
+.downloads[open] summary { color: var(--red); }
+.formats {
+  display: flex;
+  background: var(--tint);
+  padding: 3px 0;
+  margin: 2px 0 6px;
 }
 .book-links .download {
-  color: var(--blue);
+  display: flex;
+  flex: 1;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
   min-width: 44px;
   min-height: 56px;
@@ -400,43 +414,22 @@ img { display: block; }
   letter-spacing: 0;
   white-space: nowrap;
 }
-.book-links .icon { width: 16px; height: 16px; }
 .publication {
-  width: 100%;
+  color: var(--soft);
   font-size: 13px;
   line-height: 1.85;
   letter-spacing: .04em;
 }
-.publication summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  gap: 6px;
-  list-style: none;
-}
-.publication summary::-webkit-details-marker { display: none; }
-.publication[open] summary .icon { transform: rotate(180deg); }
+.book-links .publication summary { min-height: 44px; }
 .publication p { text-align: center; }
 .publication .terms, .publication .privacy { margin-top: .65em; text-align: left; }
-.publication a { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 375px) {
-  .book-links { font-size: 13px; letter-spacing: .025em; }
-  .book-links a { gap: 5px; }
-}
-@container (max-width: 355px) {
-  .downloads { gap: 6px; }
-  .downloads > span .icon { display: none; }
-}
-@container (max-width: 321px) {
-  .back-verb { display: none; }
-}
-@container (max-width: 282px) {
-  .downloads > span > span { display: none; }
-  .downloads > span .icon { display: inline-block; }
-}
-@container (max-width: 268px) {
-  .downloads > span { display: none; }
+.publication a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 @media (max-width: 839px), (max-aspect-ratio: 9/11) {
@@ -783,7 +776,7 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (hover: hover) {
   .index-heading #theme:hover { color: var(--red); }
   .contents a:hover, .running a:hover, button:not(:disabled):hover, .pager a:hover,
-  .jumps a:hover, .book-links a:hover, .index-copy .resume:hover {
+  .jumps a:hover, .book-links a:hover, .book-links summary:hover, .index-copy .resume:hover {
     color: var(--red);
   }
   .contents a:hover span, .contents a:hover .icon, .pager a:hover span { color: inherit; }
