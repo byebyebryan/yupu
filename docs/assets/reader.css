@@ -434,6 +434,10 @@ img { display: block; }
 .book-links .publication summary { min-height: 44px; }
 .publication p { text-align: center; }
 .publication .terms, .publication .privacy { margin-top: .65em; text-align: left; }
+#privacy { margin-top: .8em; padding: 0 12px; background: var(--tint); }
+#privacy label { display: flex; align-items: center; min-height: 44px; gap: .65em; color: var(--blue); }
+#exclude-stats { width: 16px; height: 16px; margin: 0; accent-color: var(--red); }
+#privacy p:not(:empty) { padding-bottom: 10px; text-align: left; }
 .publication a {
   display: inline-flex;
   align-items: center;

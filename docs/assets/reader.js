@@ -341,12 +341,13 @@
     }
   }
   // 普通 HTTP 或文件预览也能复制。复制篇首地址，不夹带个人读到的段落。
-  one('[data-share]').addEventListener('click', async () => {
+  one('[data-share]').addEventListener('click', async event => {
     const url = new URL('#story', location.href);
     url.search = '';
     const success = () => {
       manual.hidden = true;
       status.textContent = '已复制本篇链接';
+      if (event.isTrusted) document.dispatchEvent(new Event('yupu:copied'));
     };
     try {
       await navigator.clipboard.writeText(url.href);
