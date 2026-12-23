@@ -4,7 +4,9 @@
 
 [在线阅读](https://yupu.byebyebryan.com/)　·　[关于这本书](https://yupu.byebyebryan.com/about.html)　·　[从第一章读起](https://yupu.byebyebryan.com/jiqiren.html#chapter)　·　[留言簿](https://yupu.byebyebryan.com/guestbook.html)　·　[在 GitHub 读完整书稿](docs/yupu.md)
 
-下载全书　[EPUB 电子书（3.6 MB）](https://yupu.byebyebryan.com/yupu.epub)　·　[印刷版 PDF（6.6 MB）](https://yupu.byebyebryan.com/yupu.pdf)　·　[TXT 纯文本（328 KB）](https://yupu.byebyebryan.com/yupu.txt)　·　[Markdown 书稿（328 KB）](https://yupu.byebyebryan.com/yupu.md)
+下载全书　[EPUB 电子书（3.6 MB）](https://yupu.byebyebryan.com/yupu.epub)　·　[TXT 纯文本（328 KB）](https://yupu.byebyebryan.com/yupu.txt)　·　[Markdown 书稿（328 KB）](https://yupu.byebyebryan.com/yupu.md)
+
+印刷版　[PDF（A5，6.6 MB）](https://yupu.byebyebryan.com/yupu.pdf)
 
 ## 目录
 
