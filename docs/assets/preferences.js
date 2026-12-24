@@ -58,4 +58,52 @@
   });
   scheme.addEventListener?.('change', apply);
   window.yupu = { read, write, apply, prefs };
+
+  // 正式站的书页不发 Referer。只在当前标签页留一个时间戳，下一页取出即清除。
+  if (location.origin !== 'https://yupu.byebyebryan.com' || window.top !== window) return;
+  const key = 'yupu.analytics.off';
+  const signal = () => navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+  function saved() {
+    try { return localStorage.getItem(key) === '1'; }
+    catch { return null; }
+  }
+  const internal = 'yupu.internal-turn';
+  function takeTurn() {
+    try {
+      const age = Date.now() - Number(sessionStorage.getItem(internal));
+      sessionStorage.removeItem(internal);
+      return age >= 0 && age < 15000;
+    } catch { return false; }
+  }
+  // 后续监听器仍可取消点击。在真正离开时确认，避免把下一次直接访问算作翻页。
+  let pending;
+  function markTurn(event, link) {
+    if (!event.isTrusted || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        link.target || link.hasAttribute('download') || link.origin !== location.origin ||
+        link.pathname === location.pathname) return;
+    pending = { event, time: Date.now() };
+  }
+  addEventListener('pagehide', () => {
+    const turn = pending;
+    pending = null;
+    if (!turn || turn.event.defaultPrevented || signal() || saved() !== false) return;
+    try { sessionStorage.setItem(internal, String(turn.time)); } catch { /* 存储可选。 */ }
+  });
+  window.yupu.navigation = { key, signal, saved, takeTurn, markTurn };
+
+  // 介绍页和留言簿不发计数。只有从书里来，回书时才接上这次翻页。
+  // 在这里停留多久都可以，不把首次从外面打开这两页的人当作已读过书页。
+  if (!['/about.html', '/guestbook.html'].includes(location.pathname)) return;
+  const arrived = takeTurn();
+  if (signal() || saved() !== false || document.referrer) return;
+  // 浏览器后退可能重建页面。只在这条历史记录中记住是否从书页进入。
+  if (arrived) {
+    try { history.replaceState({ ...history.state, [internal]: true }, ''); }
+    catch { /* 当前页面仍可接上翻页。 */ }
+  } else if (!history.state?.[internal]) return;
+  addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (link && !signal() && saved() === false) markTurn(event, link);
+  });
 })();

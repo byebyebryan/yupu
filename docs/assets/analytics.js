@@ -7,12 +7,7 @@
   const story = document.body.dataset.page;
   const privacy = document.getElementById('privacy');
   const exclude = document.getElementById('exclude-stats');
-  const key = 'yupu.analytics.off';
-  const signal = () => navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1';
-  function saved() {
-    try { return localStorage.getItem(key) === '1'; }
-    catch { return null; }
-  }
+  const { key, signal, saved, takeTurn, markTurn } = window.yupu.navigation;
   // 从私有看板打开设置，未选择之前这次访问也不计入。只有本人操作才会修改偏好。
   const settings = home && location.hash === '#privacy';
   let off = saved();
@@ -63,16 +58,8 @@
     } catch { /* 即使统计被拦截也可以照常阅读。 */ }
   }
 
-  // 站内链接不发 Referer。只在当前标签页留一个短期时间戳，下一页取出即清除。
-  // 它不含篇目和标识，也不会发给服务器。
-  const internal = 'yupu.internal-turn';
   function source() {
-    let sameTab = false;
-    try {
-      const age = Date.now() - Number(sessionStorage.getItem(internal));
-      sessionStorage.removeItem(internal);
-      sameTab = age >= 0 && age < 15000;
-    } catch { /* 未知来源单列。 */ }
+    const sameTab = takeTurn();
     const mode = performance.getEntriesByType('navigation')[0]?.type;
     if (mode === 'reload' || mode === 'back_forward') return;
     if (!document.referrer) return sameTab ? null : 'unknown';
@@ -110,9 +97,8 @@
       return;
     }
     const target = Array.from(document.querySelectorAll('.contents a[data-id]')).find(a => a.pathname === link.pathname);
-    if ((target || link.pathname === '/index.html') && link.pathname !== location.pathname &&
-        !link.target && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      try { sessionStorage.setItem(internal, String(Date.now())); } catch { /* 存储可选。 */ }
+    if (target || ['/index.html', '/about.html', '/guestbook.html'].includes(link.pathname)) {
+      markTurn(event, link);
     }
     if (!target) return;
     const id = target.dataset.id;
