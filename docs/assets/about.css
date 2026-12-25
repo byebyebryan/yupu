@@ -30,7 +30,16 @@
   justify-content: space-between;
   margin-top: 1.8em;
 }
-.open-book .boat { width: min(58%, 340px); margin: 0; }
+.open-book .boat { width: min(58%, 340px); min-width: 0; margin: 0; }
+.reading-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+  max-width: 100%;
+}
+.open-book .resume { margin-left: 12px; letter-spacing: .04em; }
+.reading-links .resume:not([hidden]) + .open-first { font-size: 15px; color: var(--blue); }
 .open-book a {
   display: inline-flex;
   align-items: center;

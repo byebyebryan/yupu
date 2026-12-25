@@ -59,7 +59,7 @@
   scheme.addEventListener?.('change', apply);
   window.yupu = { read, write, apply, prefs };
 
-  // 正式站的书页不发 Referer。只在当前标签页留一个时间戳，下一页取出即清除。
+  // 正式站的书页不发 Referer。只有当前标签页的下一页可以接续这次翻页。
   if (location.origin !== 'https://yupu.byebyebryan.com' || window.top !== window) return;
   const key = 'yupu.analytics.off';
   const signal = () => navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1';
@@ -67,43 +67,96 @@
     try { return localStorage.getItem(key) === '1'; }
     catch { return null; }
   }
+  function source() {
+    if (!document.referrer) return 'unknown';
+    let host;
+    try { host = new URL(document.referrer).hostname.toLowerCase().replace(/\.$/,''); }
+    catch { return 'unknown'; }
+    const matches = (...domains) => domains.some(d => host === d || host.endsWith('.' + d));
+    if (host === location.hostname) return;
+    if (host === 'byebyebryan.com' || host === 'www.byebyebryan.com') return 'site';
+    if (matches('chatgpt.com','chat.openai.com','claude.ai','perplexity.ai','gemini.google.com',
+      'copilot.microsoft.com','grok.com','deepseek.com','doubao.com','kimi.com','kimi.moonshot.cn','yuanbao.tencent.com')) return 'ai';
+    if (matches('google.com','google.cn','google.com.hk','google.co.jp','google.com.tw','google.ca',
+      'google.co.uk','google.com.au','google.de','google.fr','google.com.sg')) return 'google';
+    if (matches('bing.com','bing.cn')) return 'bing';
+    if (matches('baidu.com')) return 'baidu';
+    if (matches('duckduckgo.com','search.yahoo.com','sogou.com','so.com','yandex.com','ecosia.org','brave.com')) return 'search';
+    if (matches('weixin.qq.com','weibo.com','weibo.cn','zhihu.com','xiaohongshu.com','douban.com',
+      'facebook.com','instagram.com','threads.net','t.co','x.com','twitter.com','reddit.com','linkedin.com','t.me')) return 'social';
+    return 'other';
+  }
+
   const internal = 'yupu.internal-turn';
-  function takeTurn() {
+  const about = location.pathname === '/about.html';
+  const lifetime = 15000;
+  const categories = ['unknown','site','ai','google','bing','baidu','search','social','other'];
+  function takeTurn(target) {
     try {
-      const age = Date.now() - Number(sessionStorage.getItem(internal));
+      const raw = sessionStorage.getItem(internal);
       sessionStorage.removeItem(internal);
-      return age >= 0 && age < 15000;
-    } catch { return false; }
+      if (!raw || document.referrer) return;
+      const turn = JSON.parse(raw);
+      const time = typeof turn === 'number' ? turn : turn?.time;
+      const age = Date.now() - time;
+      if (!Number.isSafeInteger(time) || age < 0 || age >= lifetime) return;
+      // 普通翻页仍只传时间戳。介绍页的入口还须和实际打开的书页相符。
+      if (typeof turn === 'number') return {};
+      if (!target || turn.target !== target) return;
+      if (turn.source !== null && !categories.includes(turn.source)) return;
+      if (turn.action === 'start') {
+        if (target !== 's1' || location.hash !== '#chapter') return;
+      } else if (turn.action === 'resume') {
+        if (target === 'home' || !/^#(chapter|story|s[1-9]\d*|p[1-9]\d*|note)$/.test(location.hash) ||
+            !document.getElementById(location.hash.slice(1))) return;
+      } else if (target !== 'home' || turn.action !== null) return;
+      return turn;
+    } catch { /* 存储可选。损坏的标记不作数。 */ }
+  }
+  // 来源只记一次。后退时，浏览器可能恢复原页，也可能按这条历史记录重建。
+  let fromBook = false;
+  function rememberBook() {
+    fromBook = true;
+    try { history.replaceState({ ...history.state, [internal]: true }, ''); }
+    catch { /* 当前页面仍可接上翻页。 */ }
   }
   // 后续监听器仍可取消点击。在真正离开时确认，避免把下一次直接访问算作翻页。
   let pending;
-  function markTurn(event, link) {
+  function markTurn(event, link, entry) {
     if (!event.isTrusted || event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
         link.target || link.hasAttribute('download') || link.origin !== location.origin ||
         link.pathname === location.pathname) return;
-    pending = { event, time: Date.now() };
+    pending = { event, time: Date.now(), entry };
   }
   addEventListener('pagehide', () => {
     const turn = pending;
     pending = null;
-    if (!turn || turn.event.defaultPrevented || signal() || saved() !== false) return;
-    try { sessionStorage.setItem(internal, String(turn.time)); } catch { /* 存储可选。 */ }
+    if (!turn || turn.event.defaultPrevented || signal() || saved() !== false ||
+        Date.now() - turn.time >= lifetime) return;
+    try {
+      const value = turn.entry ? { time: turn.time, ...turn.entry } : turn.time;
+      sessionStorage.setItem(internal, JSON.stringify(value));
+      if (turn.entry) rememberBook();
+    } catch { /* 存储可选。 */ }
   });
-  window.yupu.navigation = { key, signal, saved, takeTurn, markTurn };
+  window.yupu.navigation = { key, signal, saved, source, takeTurn, markTurn };
 
-  // 介绍页和留言簿不发计数。只有从书里来，回书时才接上这次翻页。
-  // 在这里停留多久都可以，不把首次从外面打开这两页的人当作已读过书页。
-  if (!['/about.html', '/guestbook.html'].includes(location.pathname)) return;
+  // 介绍页和留言簿都不发计数。留言簿只接续从书里来的翻页。
+  if (!about && location.pathname !== '/guestbook.html') return;
   const arrived = takeTurn();
-  if (signal() || saved() !== false || document.referrer) return;
-  // 浏览器后退可能重建页面。只在这条历史记录中记住是否从书页进入。
-  if (arrived) {
-    try { history.replaceState({ ...history.state, [internal]: true }, ''); }
-    catch { /* 当前页面仍可接上翻页。 */ }
-  } else if (!history.state?.[internal]) return;
+  if (signal() || saved() !== false) return;
+  if (arrived) rememberBook();
+  else fromBook = Boolean(history.state?.[internal]);
+  if (!about && !fromBook) return;
   addEventListener('click', event => {
     const link = event.target.closest('a[href]');
-    if (link && !signal() && saved() === false) markTurn(event, link);
+    if (!link || signal() || saved() !== false) return;
+    if (!about) return markTurn(event, link);
+    // 只传固定的篇号、动作和来源大类，不传网址、查询词和段号。
+    const target = link.pathname === '/index.html' ? 'home' : link.dataset.target;
+    if (!target || !/^(home|s[1-9])$/.test(target)) return;
+    const action = link.matches('.resume') ? 'resume' : link.matches('.open-first') ? 'start' : null;
+    markTurn(event, link, { target, action, source: fromBook ? null : (source() ?? null) });
   });
 })();

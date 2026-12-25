@@ -16,7 +16,7 @@
 | [我们班](https://yupu.byebyebryan.com/wenquxing.html#chapter) | [文曲星](https://yupu.byebyebryan.com/wenquxing.html#story)　[暑假作业](https://yupu.byebyebryan.com/shujiazuoye.html#story)　[收音机](https://yupu.byebyebryan.com/shouyinji.html#story) |
 | [老地方](https://yupu.byebyebryan.com/siquche.html#chapter) | [四驱车](https://yupu.byebyebryan.com/siquche.html#story)　[足球队](https://yupu.byebyebryan.com/zuqiudui.html#story)　[晚自习](https://yupu.byebyebryan.com/wanzixi.html#story) |
 
-点封面下方的「翻开」，可以看内封和献词。点封面右上角或目录里「下楼玩」旁的「开始阅读」，就从第一章的章引读起。
+点封面下方的「翻开」，可以看内封和献词。封面、目录里的「下楼玩」旁边和[关于这本书](https://yupu.byebyebryan.com/about.html)末尾都有「开始阅读」，点进去就从第一章的章引读起。上次没读完，介绍页也会留着「接着读」。
 
 点[目录](https://yupu.byebyebryan.com/#contents)右边的月亮或太阳，内封、正文和留言簿会一起换成夜间或日间。想让底色跟着系统变，在正文右上角点「Aa」，把「底色」调回「自动」。
 
@@ -38,7 +38,7 @@
 
 ## 阅读统计
 
-官网用自托管的 Plausible 统计首页和九篇文章的打开次数。比如读到《文曲星》，从目录点进来、从《第四个种族》翻过来、上回读到一半点「接着读」，分开计数。「关于这本书」和留言簿不做阅读统计。
+官网用自托管的 Plausible 统计首页和九篇文章的打开次数。比如读到《文曲星》，从目录点进来、从《第四个种族》翻过来、上回读到一半点「接着读」，分开计数。打开「关于这本书」和留言簿不计数。从介绍页点「开始阅读」或「接着读」，在同一标签页打开正文时才计入。
 
 正文末行或封底那句话在前台连续显示三秒，才记一次到达。翻到篇末不代表读完。复制本篇链接成功、展开下载菜单和点击各个格式也分开计数。点击下载不代表已经保存文件。
 

@@ -6,17 +6,20 @@
   const one = s => document.querySelector(s);
   const all = s => Array.from(document.querySelectorAll(s));
   const byId = id => document.getElementById(id);
+  const introduction = one('.open-book .resume');
 
   // 翻篇时旧页可能还有未存的进度。等目标页真的打开，再把书签移到篇首或章引。
   // 临时标记只在本标签页传递。从目录探看另一篇、取消跳转或另开标签页不算翻篇。
   const turnKey = 'yupu.turn.' + root.dataset.edition;
-  try {
-    const target = sessionStorage.getItem(turnKey);
-    sessionStorage.removeItem(turnKey);
-    if (page && target === location.href) {
-      write(markKey, { page, anchor: location.hash === '#story' ? 'story' : 'chapter' });
-    }
-  } catch { /* 无存储权限时仍可直接翻篇。 */ }
+  if (!introduction) {
+    try {
+      const target = sessionStorage.getItem(turnKey);
+      sessionStorage.removeItem(turnKey);
+      if (page && target === location.href) {
+        write(markKey, { page, anchor: location.hash === '#story' ? 'story' : 'chapter' });
+      }
+    } catch { /* 无存储权限时仍可直接翻篇。 */ }
+  }
   function turn(e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     try { sessionStorage.setItem(turnKey, e.currentTarget.href); }
@@ -34,7 +37,7 @@
       target.scrollIntoView({ block: 'nearest' });
     });
   }
-  if (!page) {
+  if (!page && !introduction) {
     // 先看见教学楼。已经翻开、往下滑或直接进目录时，不必等封面。
     const sky = one('.front .sky');
     const river = one('.river [data-src]');
@@ -56,13 +59,17 @@
     }
     revealPublication();
     addEventListener('hashchange', revealPublication);
+  }
+  if (!page) {
     const starts = all('.start-reading, .first-time');
-    // 09 → 10 只在首页续读时回看旧书签。每一行记旧段号起点及从那里起的总偏移。
+    const stories = introduction ? JSON.parse(introduction.dataset.stories) : null;
+    // 09 → 10 只在续读时回看旧书签。每一行记旧段号起点及从那里起的总偏移。
     // 被并掉的段落落到相邻的那句。保留旧书签，新版有了自己的进度就以新版为准。
     function previousBookmark() {
       if (root.dataset.edition !== 'dd3bb0b97b94') return null;
       const old = read('bookmark.96481fc6a677');
-      if (!/^p[1-9]\d*$/.test(old?.anchor)) return old;
+      if (typeof old?.page !== 'string' || typeof old.anchor !== 'string') return null;
+      if (!/^p[1-9]\d*$/.test(old.anchor)) return old;
       const n = Number(old.anchor.slice(1));
       const shifts = {
         s2: [[671, -1]],
@@ -78,11 +85,27 @@
       }
       return { page: old.page, anchor: 'p' + (n + offset) };
     }
+    function destination(mark) {
+      if (typeof mark?.page !== 'string' || typeof mark.anchor !== 'string') return;
+      if (!/^(chapter|story|s[1-9]\d*|p[1-9]\d*|note|back)$/.test(mark.anchor)) return;
+      if (!stories) {
+        const link = all('.contents a[data-id]').find(a => a.dataset.id === mark.page);
+        if (link) return { file: link.getAttribute('href').split('#')[0], title: link.textContent.trim() };
+        return;
+      }
+      if (!Object.hasOwn(stories, mark.page)) return;
+      const entry = stories[mark.page];
+      const { anchor } = mark;
+      if (anchor === 'story' || (anchor === 'chapter' && entry.chapter) || (anchor === 'note' && entry.note)) return entry;
+      const n = Number(anchor.slice(1));
+      if (anchor.startsWith('s') && n <= entry.sections) return entry;
+      if (anchor.startsWith('p') && n <= entry.last && !entry.skip.includes(n)) return entry;
+    }
     function resume() {
       const mark = read(markKey) || previousBookmark();
-      const item = all('[data-id]').find(a => a.dataset.id === mark?.page);
+      const item = destination(mark);
       const finished = item && mark.anchor === 'back';
-      const valid = item && /^(chapter|story|s\d+|p\d+|note)$/.test(mark.anchor);
+      const valid = item && !finished;
       for (const label of starts) {
         label.textContent = finished ? '再读一遍' : '开始阅读';
         const a = label.closest('a');
@@ -92,10 +115,12 @@
       for (const a of all('.resume')) {
         a.hidden = !valid;
         if (valid) {
-          a.href = item.getAttribute('href').split('#')[0] + '#' + mark.anchor;
-          a.querySelector('span').textContent = '接着读《' + item.textContent.trim() + '》';
+          a.href = item.file + '#' + mark.anchor;
+          if (introduction) a.dataset.target = mark.page;
+          a.querySelector('span').textContent = '接着读《' + item.title + '》';
         } else {
           a.removeAttribute('href');
+          if (introduction) delete a.dataset.target;
           a.querySelector('span').textContent = '';
         }
       }

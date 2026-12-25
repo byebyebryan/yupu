@@ -25,9 +25,10 @@
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="assets/preferences.js?v=73ff8669cfb4"></script>
+<script src="assets/preferences.js?v=58de39236897"></script>
 <link rel="stylesheet" href="assets/reader.css?v=2e3c83b95122">
-<link rel="stylesheet" href="assets/about.css?v=3f43caaab503">
+<link rel="stylesheet" href="assets/about.css?v=75cbb4c86ed4">
+<script src="assets/reader.js?v=4c64bec8972f" defer></script>
 </head>
 <body class="about">
 <header class="running">
@@ -63,9 +64,14 @@
   </div>
   <nav class="open-book" aria-label="读书">
     <img class="boat" src="assets/boat-1.svg" width="501" height="108" alt="">
-    <a href="jiqiren.html#chapter">开始阅读<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <div class="reading-links">
+      <a class="resume" hidden data-stories='{"s1":{"title":"机器人","file":"jiqiren.html","chapter":true,"note":false,"sections":8,"last":575,"skip":[1,28,64,98,135,166,197,246,269,303,322,383,420,461,493,512,531]},"s2":{"title":"三条船","file":"santiaochuan.html","chapter":false,"note":false,"sections":11,"last":744,"skip":[1,59,121,159,199,245,280,299,366,409,433,464,506,575,587,636,672]},"s3":{"title":"第四个种族","file":"disigezhongzu.html","chapter":false,"note":false,"sections":10,"last":720,"skip":[1,31,45,69,107,135,178,190,218,240,275,292,318,354,363,383,405,432,477,503,531,557,589,613,652,659,665,681,700]},"s4":{"title":"文曲星","file":"wenquxing.html","chapter":true,"note":false,"sections":12,"last":711,"skip":[1,6,31,46,80,97,124,153,179,193,227,239,268,308,316,332,356,367,404,418,432,472,484,510,523,542,553,570,594,610,644,690]},"s5":{"title":"暑假作业","file":"shujiazuoye.html","chapter":false,"note":false,"sections":10,"last":529,"skip":[1,16,41,56,74,83,98,117,136,145,162,179,199,219,230,246,256,277,284,293,319,333,345,361,377,386,394,403,409,428,448,467,481,491,502,507,516]},"s6":{"title":"收音机","file":"shouyinji.html","chapter":false,"note":false,"sections":8,"last":474,"skip":[1,33,70,91,120,162,193,211,232,266,292,330,364,387,426,447]},"s7":{"title":"四驱车","file":"siquche.html","chapter":true,"note":false,"sections":7,"last":489,"skip":[1,37,58,86,131,172,193,229,272,294,318,339,368,415,446,468]},"s8":{"title":"足球队","file":"zuqiudui.html","chapter":false,"note":false,"sections":15,"last":989,"skip":[1,37,80,107,151,172,186,219,243,284,312,330,389,401,427,440,458,476,495,506,530,553,574,612,634,665,677,705,723,761,772,801,826,838,869,884,904,927,942,955]},"s9":{"title":"晚自习","file":"wanzixi.html","chapter":false,"note":true,"sections":0,"last":505,"skip":[54,111,322,365,428]}}'><span></span><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M3 12h17m-6-6 6 6-6 6"/>
 </svg></a>
+      <a class="open-first" href="jiqiren.html#chapter" data-target="s1">开始阅读<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 12h17m-6-6 6 6-6 6"/>
+</svg></a>
+    </div>
   </nav>
 </main>
 </body>

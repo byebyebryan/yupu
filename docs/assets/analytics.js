@@ -7,7 +7,8 @@
   const story = document.body.dataset.page;
   const privacy = document.getElementById('privacy');
   const exclude = document.getElementById('exclude-stats');
-  const { key, signal, saved, takeTurn, markTurn } = window.yupu.navigation;
+  const { key, signal, saved, source, takeTurn, markTurn } = window.yupu.navigation;
+  const turn = takeTurn(story || 'home');
   // 从私有看板打开设置，未选择之前这次访问也不计入。只有本人操作才会修改偏好。
   const settings = home && location.hash === '#privacy';
   let off = saved();
@@ -58,27 +59,13 @@
     } catch { /* 即使统计被拦截也可以照常阅读。 */ }
   }
 
-  function source() {
-    const sameTab = takeTurn();
+  function countEntry() {
     const mode = performance.getEntriesByType('navigation')[0]?.type;
     if (mode === 'reload' || mode === 'back_forward') return;
-    if (!document.referrer) return sameTab ? null : 'unknown';
-    let host;
-    try { host = new URL(document.referrer).hostname.toLowerCase().replace(/\.$/,''); }
-    catch { return 'unknown'; }
-    const matches = (...domains) => domains.some(d => host === d || host.endsWith('.' + d));
-    if (host === location.hostname) return;
-    if (host === 'byebyebryan.com' || host === 'www.byebyebryan.com') return 'site';
-    if (matches('chatgpt.com','chat.openai.com','claude.ai','perplexity.ai','gemini.google.com',
-      'copilot.microsoft.com','grok.com','deepseek.com','doubao.com','kimi.com','kimi.moonshot.cn','yuanbao.tencent.com')) return 'ai';
-    if (matches('google.com','google.cn','google.com.hk','google.co.jp','google.com.tw','google.ca',
-      'google.co.uk','google.com.au','google.de','google.fr','google.com.sg')) return 'google';
-    if (matches('bing.com','bing.cn')) return 'bing';
-    if (matches('baidu.com')) return 'baidu';
-    if (matches('duckduckgo.com','search.yahoo.com','sogou.com','so.com','yandex.com','ecosia.org','brave.com')) return 'search';
-    if (matches('weixin.qq.com','weibo.com','weibo.cn','zhihu.com','xiaohongshu.com','douban.com',
-      'facebook.com','instagram.com','threads.net','t.co','x.com','twitter.com','reddit.com','linkedin.com','t.me')) return 'social';
-    return 'other';
+    const from = turn ? turn.source : source();
+    if (from) count('source.' + from);
+    if (turn?.action === 'start') count('start');
+    if (turn?.action === 'resume') count('resume.' + story);
   }
 
   function clicked(event) {
@@ -196,8 +183,7 @@
   function start() {
     if (blocked()) return;
     count(counter);
-    const from = source();
-    if (from) count('source.' + from);
+    countEntry();
     document.addEventListener('click', clicked);
     if (story) {
       document.addEventListener('yupu:copied', () => count('copy.' + story));
