@@ -15,7 +15,7 @@
 /* 短语尽量一口气读完。窄屏或放大字号时，长短语仍能在行内折回。 */
 .about .prose span { display: inline-block; max-width: 100%; vertical-align: top; }
 .about .prose p:first-child { margin-bottom: 1.8em; color: var(--blue); }
-.author-site {
+.about .prose a {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -23,7 +23,7 @@
   text-decoration-skip-ink: none;
   text-underline-offset: .2em;
 }
-.author-site:hover, .author-site:focus-visible { color: var(--red); text-decoration-color: currentColor; }
+.about .prose a:is(:hover, :focus-visible) { color: var(--red); text-decoration-color: currentColor; }
 .open-book {
   display: flex;
   align-items: center;

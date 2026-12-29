@@ -2,12 +2,12 @@
 (() => {
   if (location.origin !== 'https://yupu.byebyebryan.com' || window.top !== window) return;
   const { counter, beacon } = document.currentScript.dataset;
+  const { key, signal, saved, source, takeTurn, markTurn, isHome } = window.yupu.navigation;
   const home = counter === 'home';
-  if (home ? !['/', '/index.html'].includes(location.pathname) : location.pathname !== '/' + counter) return;
+  if (home ? !isHome(location.pathname) : location.pathname !== '/' + counter) return;
   const story = document.body.dataset.page;
   const privacy = document.getElementById('privacy');
   const exclude = document.getElementById('exclude-stats');
-  const { key, signal, saved, source, takeTurn, markTurn } = window.yupu.navigation;
   const turn = takeTurn(story || 'home');
   // 从私有看板打开设置，未选择之前这次访问也不计入。只有本人操作才会修改偏好。
   const settings = home && location.hash === '#privacy';
@@ -84,7 +84,7 @@
       return;
     }
     const target = Array.from(document.querySelectorAll('.contents a[data-id]')).find(a => a.pathname === link.pathname);
-    if (target || ['/index.html', '/about.html', '/guestbook.html'].includes(link.pathname)) {
+    if (target || isHome(link.pathname) || ['/about.html', '/guestbook.html'].includes(link.pathname)) {
       markTurn(event, link);
     }
     if (!target) return;

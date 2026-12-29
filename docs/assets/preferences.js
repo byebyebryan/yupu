@@ -89,6 +89,7 @@
 
   const internal = 'yupu.internal-turn';
   const about = location.pathname === '/about.html';
+  const isHome = path => path === '/' || path === '/index.html';
   const lifetime = 15000;
   const categories = ['unknown','site','ai','google','bing','baidu','search','social','other'];
   function takeTurn(target) {
@@ -106,6 +107,9 @@
       if (turn.source !== null && !categories.includes(turn.source)) return;
       if (turn.action === 'start') {
         if (target !== 's1' || location.hash !== '#chapter') return;
+      } else if (turn.action === 'story') {
+        // 正文里的篇首链接只接续来源，不算开始阅读、目录点选或续读。
+        if (target === 'home' || location.hash !== '#story') return;
       } else if (turn.action === 'resume') {
         if (target === 'home' || !/^#(chapter|story|s[1-9]\d*|p[1-9]\d*|note)$/.test(location.hash) ||
             !document.getElementById(location.hash.slice(1))) return;
@@ -140,7 +144,7 @@
       if (turn.entry) rememberBook();
     } catch { /* 存储可选。 */ }
   });
-  window.yupu.navigation = { key, signal, saved, source, takeTurn, markTurn };
+  window.yupu.navigation = { key, signal, saved, source, takeTurn, markTurn, isHome };
 
   // 介绍页和留言簿都不发计数。留言簿只接续从书里来的翻页。
   if (!about && location.pathname !== '/guestbook.html') return;
@@ -154,9 +158,10 @@
     if (!link || signal() || saved() !== false) return;
     if (!about) return markTurn(event, link);
     // 只传固定的篇号、动作和来源大类，不传网址、查询词和段号。
-    const target = link.pathname === '/index.html' ? 'home' : link.dataset.target;
+    const target = isHome(link.pathname) ? 'home' : link.dataset.target;
     if (!target || !/^(home|s[1-9])$/.test(target)) return;
-    const action = link.matches('.resume') ? 'resume' : link.matches('.open-first') ? 'start' : null;
+    const action = link.matches('.resume') ? 'resume' : link.matches('.open-first') ? 'start'
+      : link.matches('.story-link') ? 'story' : null;
     markTurn(event, link, { target, action, source: fromBook ? null : (source() ?? null) });
   });
 })();

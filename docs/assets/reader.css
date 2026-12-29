@@ -373,6 +373,14 @@ img { display: block; }
   font-size: 14px;
 }
 .book-links > * { grid-column: 1 / -1; }
+.book-intro {
+  margin: 10px 0 4px;
+  color: var(--soft);
+  text-align: center;
+  line-height: 1.85;
+  letter-spacing: .025em;
+}
+.book-intro span { display: block; }
 .book-links .to-about, .book-links summary {
   display: flex;
   align-items: center;
@@ -386,8 +394,8 @@ img { display: block; }
 .book-links .icon { width: 16px; height: 16px; }
 .book-links details[open] summary .icon { transform: rotate(180deg); }
 /* 首页并排放两个入口，展开的格式仍占整行。篇内只有下载入口。 */
-.to-about:has(+ .downloads) { grid-area: 1 / 1 / 2 / 2; z-index: 1; }
-.book-links:has(.to-about) .downloads { grid-row: 1; }
+.to-about:has(+ .downloads) { grid-area: 2 / 1 / 3 / 2; z-index: 1; }
+.book-links:has(.to-about) .downloads { grid-row: 2; }
 .book-links:has(.to-about) .downloads summary { margin-left: 50%; }
 .downloads[open] summary { color: var(--red); }
 .formats {
