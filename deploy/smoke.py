@@ -86,8 +86,9 @@ def verify(bundle):
         list(pool.map(check, targets.items()))
 
     def routing():
-        _, body = read("/missing.html", 404)
-        require(b'href="/#contents"' in body, "missing return to contents")
+        for missing in ("/missing.html", "/CNAME", "/.nojekyll", "/deploy/release.py"):
+            _, body = read(missing, 404)
+            require(b'href="/#contents"' in body, "missing return to contents")
         path = "/jiqiren?from=reader&via=1"
         code, h, _ = get(host, path, https=False)
         require(code == 301 and h.get("location") == "https://" + host + path, "HTTPS redirect")

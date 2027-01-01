@@ -89,7 +89,14 @@ class Book(unittest.TestCase):
                 f = folder / name
                 f.parent.mkdir(exist_ok=True)
                 f.write_bytes(body)
-            for name in (".env", "notes.md", "_redirects", "assets/other.css"):
+            for name in (
+                ".env",
+                "notes.md",
+                "_redirects",
+                "assets/other.css",
+                "CNAME",
+                ".nojekyll",
+            ):
                 extra = folder / name
                 extra.write_bytes(b"unlisted")
                 with self.assertRaisesRegex(ValueError, "unexpected"):

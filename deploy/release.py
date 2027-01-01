@@ -25,7 +25,6 @@ CHAPTERS = [
 ]
 HTML = ["index", "about", *CHAPTERS, "guestbook"]
 BOOKS = ["yupu." + ext for ext in ("epub", "txt", "md", "pdf")]
-LEGACY = {"CNAME": LIVE.encode(), ".nojekyll": b""}
 PUBLIC = (
     set(BOOKS)
     | {x + ".html" for x in HTML}
@@ -128,12 +127,6 @@ def checked_files(folder):
         if path.is_dir():
             require(rel == "assets", "unexpected directory " + rel)
             continue
-        if rel in LEGACY:
-            require(
-                path.is_file() and path.read_bytes() == LEGACY[rel],
-                "invalid Pages metadata",
-            )
-            continue
         require(rel in PUBLIC and path.is_file(), "unexpected public file " + rel)
         require(
             0 < path.stat().st_size <= 25 * 1024 * 1024,
@@ -197,9 +190,6 @@ def source(repo, commit):
         mode, kind, oid = meta.decode().split()
         name = path.decode()
         require(mode == "100644" and kind == "blob", "unexpected entry " + name)
-        if name in LEGACY:
-            require(git("cat-file", "blob", oid) == LEGACY[name], "invalid Pages metadata")
-            continue
         require(name in PUBLIC, "unexpected file " + name)
         files[name] = git("cat-file", "blob", oid)
     require(files == checked_files(repo / "docs"), "checkout differs from Git")
