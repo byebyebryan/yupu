@@ -1,0 +1,6 @@
+{
+  "name": "yupu-reader-check",
+  "private": true,
+  "scripts": { "test": "node reader.cjs" },
+  "devDependencies": { "playwright-core": "1.64.1" }
+}

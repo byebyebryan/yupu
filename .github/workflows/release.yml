@@ -1,0 +1,73 @@
+name: Verify and publish Yupu
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Serialize the whole release, including the promotion from preview.
+concurrency:
+  group: yupu-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check release contents, links and rollback behavior
+        run: |
+          python3 -B deploy/test_release.py
+          node --check deploy/worker.mjs
+          for script in docs/assets/*.js; do node --check "$script"; done
+      - name: Exercise the mobile reader with network requests intercepted
+        run: |
+          npm ci --prefix deploy --ignore-scripts --no-audit --no-fund
+          chrome="$(command -v google-chrome)"
+          CHROME_BIN="$chrome" npm --prefix deploy test
+
+  preview:
+    needs: check
+    if: >-
+      github.repository == 'byebyebryan/yupu' && github.repository_id == '1497497175' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment:
+      name: yupu-preview
+      url: https://yupu-rc.byebyebryan.com/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Upload and verify the isolated preview
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 -Bu deploy/publish.py candidate
+
+  production:
+    needs: preview
+    if: github.ref == 'refs/heads/main' && needs.preview.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment:
+      name: yupu-production
+      url: https://yupu.byebyebryan.com/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Publish the same commit and verify the public domain
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 -Bu deploy/publish.py production
