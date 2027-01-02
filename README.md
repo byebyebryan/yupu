@@ -2,6 +2,8 @@
 
 程宇
 
+《榆浦》是程宇写的一部半自传体小说。三章九篇，合起来也是一份关于世纪之交中国小城少年生活的田野笔记。
+
 [在线阅读](https://yupu.byebyebryan.com/)　·　[关于这本书](https://yupu.byebyebryan.com/about.html)　·　[从第一章读起](https://yupu.byebyebryan.com/jiqiren.html#chapter)　·　[留言簿](https://yupu.byebyebryan.com/guestbook.html)　·　[在 GitHub 读完整书稿](docs/yupu.md)
 
 下载全书　[EPUB 电子书（3.6 MB）](https://yupu.byebyebryan.com/yupu.epub)　·　[TXT 纯文本（328 KB）](https://yupu.byebyebryan.com/yupu.txt)　·　[Markdown 书稿（328 KB）](https://yupu.byebyebryan.com/yupu.md)

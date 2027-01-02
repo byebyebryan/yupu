@@ -50,3 +50,12 @@
   letter-spacing: .1em;
 }
 .open-book a:hover { text-decoration: underline; text-underline-offset: 6px; }
+/* 页末照录书末那条注，墨色和字号都收一档。 */
+.about .book-note {
+  margin-top: 2.6em;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 2;
+  letter-spacing: .035em;
+}
+@media (max-width: 650px) { .about .book-note { font-size: 14px; } }
